@@ -14,14 +14,149 @@
             <ul>
                 <li><a href="index.html">Главная</a></li>
                 <li><a href="catalog.html">Каталог</a></li>
-                <li><a href="product.html">Товар</a></li>
                 <li><a href="cart.html">Корзина</a></li>
                 <li><a href="contacts.html">Контакты</a></li>
             </ul>
         </nav>
     </header>
     <main>
-        <!-- Уникальный контент конкретной страницы -->
+        <h1>Каталог автоаксессуаров</h1>
+
+        <!-- Форма фильтрации и подбора по марке/модели (Вариант 13) -->
+        <section class="catalog-controls">
+            <form class="filter-form">
+                <h2>Подбор аксессуаров</h2>
+
+                <div class="filter-group">
+                    <label for="brand">Марка автомобиля:</label>
+                    <select id="brand" name="brand">
+                        <option value="">Все марки</option>
+                        <option value="mercedes">Mercedes-Benz</option>
+                        <option value="bmw">BMW</option>
+                        <option value="maserati">Maserati</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="model">Модель:</label>
+                    <select id="model" name="model">
+                        <option value="">Все модели</option>
+                        <option value="c-class">C-Class</option>
+                        <option value="e-class">E-Class</option>
+                        <option value="s-class">S-Class</option>
+                        <option value="3-series">3 Series</option>
+                        <option value="5-series">5 Series</option>
+                        <option value="x5">X5</option>
+                        <option value="ghibli">Ghibli</option>
+                        <option value="levante">Levante</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort">Сортировка:</label>
+                    <select id="sort" name="sort">
+                        <option value="popular">По популярности</option>
+                        <option value="price-asc">По возрастанию цены</option>
+                        <option value="price-desc">По убыванию цены</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn">Применить фильтр</button>
+            </form>
+        </section>
+
+        <!-- Сетка из 12 товаров -->
+        <section class="catalog-products">
+            <h2>Все товары</h2>
+            <div class="product-grid">
+
+                <article class="product-card">
+                    <img src="images/holder.png" alt="Держатель для телефона Strada Nera">
+                    <h3>Держатель для телефона</h3>
+                    <p class="price">4 990 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/mats.png" alt="Коврики в салон из натуральной кожи">
+                    <h3>Коврики в салон кожаные</h3>
+                    <p class="price">7 400 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/keychain.png" alt="Кожаный чехол для ключа">
+                    <h3>Чехол для ключа премиум</h3>
+                    <p class="price">3 990 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/organizer.png" alt="Органайзер в багажник">
+                    <h3>Органайзер в багажник</h3>
+                    <p class="price">8 900 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/pillow.png" alt="Анатомическая подушка под голову">
+                    <h3>Анатомическая подушка</h3>
+                    <p class="price">5 500 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/compressor.png" alt="Портативный компрессор">
+                    <h3>Портативный компрессор</h3>
+                    <p class="price">9 200 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/cover.png" alt="Защитный чехол на кузов">
+                    <h3>Защитный чехол на кузов</h3>
+                    <p class="price">12 500 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/charger.png" alt="Беспроводное зарядное устройство">
+                    <h3>Беспроводная зарядка</h3>
+                    <p class="price">6 100 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/deflectors.png" alt="Комплект дефлекторов">
+                    <h3>Комплект дефлекторов</h3>
+                    <p class="price">4 300 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/seat-cover.png" alt="Накидка на сиденье с обогревом">
+                    <h3>Накидка с обогревом</h3>
+                    <p class="price">8 100 ₽</p>
+
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/vacuum.png" alt="Автомобильный пылесос">
+                    <h3>Автомобильный пылесос</h3>
+                    <p class="price">5 800 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+                <article class="product-card">
+                    <img src="images/autochem.png" alt="Набор автохимии и ухода">
+                    <h3>Набор для ухода за салоном</h3>
+                    <p class="price">7 900 ₽</p>
+                    <a href="product.html">Подробнее</a>
+                </article>
+
+            </div>
+        </section>
     </main>
 
     <footer>
