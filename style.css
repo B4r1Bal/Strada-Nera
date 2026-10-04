@@ -1,0 +1,149 @@
+﻿:root {
+    --bg-main: #0B0B0B; /* Deep Black: фон страницы */
+    --bg-card: #1E1E1E; /* Graphite: фон карточек и блоков */
+    --color-stone: #686B6B; /* Stone: разделители, рамки и иконки */
+    --accent-gold: #C9B487; /* Metallic Gold: кнопки, логотип, акценты */
+    --text-light: #F5F5F5; /* Off White: основной текст */
+    --font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-light);
+    font-family: var(--font-family);
+    line-height: 1.6;
+}
+
+/* 2. Шапка сайта и навигация */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 5%;
+    background-color: var(--bg-card);
+
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+nav a {
+    color: var(--text-light);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: var(--accent-gold);
+}
+
+/* 3. Промо-баннер (Hero) и стиль кнопок */
+.hero {
+    text-align: left;
+    padding: 10rem 5%;
+    /* Совмещаем темное затемнение и фото */
+    background-color: var(--bg-main);
+    background-image: linear-gradient(rgba(11, 11, 11, 0.6), rgba(11, 11, 11, 0.8)), url('images/car.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-light);
+}
+
+.hero p {
+    font-size: 1.3rem;
+    color: var(--color-stone);
+    max-width: 600px;
+    margin: 0 auto 2rem 0;
+}
+
+/* Кнопка */
+.btn {
+    display: inline-block;
+    background-color: var(--accent-gold);
+    color: var(--bg-main);
+    padding: 0.8rem 2rem;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 1px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+/* Заголовок секции */
+.section-title {
+    padding: 4rem 5% 0;
+    margin-bottom: 2rem;
+    font-size: 1.8rem;
+    color: var(--text-light);
+}
+
+/* 4. Сетка товаров */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    padding: 4rem 5%;
+}
+
+/* 5. Карточка товара */
+.product-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--bg-card);
+    border-radius: 1px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    color: var(--accent-gold);
+    text-decoration: none;
+}
+
+/* Изображение внутри карточки */
+.product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-gold);
+}
+
+.product-card .price {
+    color: var(--color-stone);
+    font-weight: bold;
+}
