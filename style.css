@@ -36,6 +36,7 @@ header {
     color: var(--accent-gold);
     text-transform: uppercase;
     letter-spacing: 2px;
+    text-decoration: none;
 }
 
 nav ul {
@@ -146,4 +147,65 @@ nav a:hover {
 .product-card .price {
     color: var(--color-stone);
     font-weight: bold;
+}
+
+.product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding: 4rem 5%;
+    align-items: start;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4rem 5%;
+    background-color: var(--bg-card);
+}
+
+footer p {
+    color: var(--color-stone);
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 1rem 5%;
+        flex-direction: column;
+        text-align: left;
+        gap: 1.5rem;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .hero {
+        padding: 5rem 5%;
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+    }
+
+    footer {
+        padding: 1.5rem 5%;
+        flex-direction: column;
+        text-align: left;
+        gap: 1.5rem;
+    }
 }
