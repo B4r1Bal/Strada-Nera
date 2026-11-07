@@ -270,15 +270,24 @@ main > h1 {
 
 /* Выпадающие списки (select) */
 .filter-group select {
+    appearance: none;
+    -webkit-appearance: none;
+
     background-color: var(--bg-main);
     color: var(--text-light);
     border: 1px solid var(--color-stone);
-    padding: 0.7rem 1rem;
-    border-radius: 2px;
+    padding: 0.7rem 2.5rem 0.7rem 1rem;
+    border-radius: 1px;
     font-family: var(--font-family);
     font-size: 0.95rem;
     outline: none;
     cursor: pointer;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23686B6B' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.75rem;
+
     transition: border-color 0.3s ease;
 }
 
@@ -436,6 +445,23 @@ footer p {
     color: var(--color-stone);
 }
 
+footer address{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-style: normal;
+}
+
+footer address a{
+    color: var(--color-stone);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+footer address a:hover {
+    color: var(--accent-gold);
+}
 /* Исключения для мобильных устройств */
 @media (max-width: 768px) {
     header {
