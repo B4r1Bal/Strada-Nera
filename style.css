@@ -435,14 +435,20 @@ main > h1 {
 /* Подвал */
 footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    padding: 4rem 5%;
+    align-items: flex-start;
+    padding: 4rem 5% 2rem;
     background-color: var(--bg-card);
 }
 
 footer p {
     color: var(--color-stone);
+}
+
+footer > p{
+    flex-basis: 100%;
+    padding-top: 2rem;
 }
 
 footer address{
@@ -529,7 +535,10 @@ footer address a:hover {
     footer {
         padding: 1.5rem 5%;
         flex-direction: column;
-        text-align: left;
         gap: 1.5rem;
+    }
+    footer > p{
+        padding-top: 0.5rem;
+        flex-basis: auto;
     }
 }
