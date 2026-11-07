@@ -64,6 +64,20 @@ nav a:hover {
     color: var(--accent-gold);
 }
 
+.account-link {
+    color: var(--text-light);
+    transition: color 0.3s ease;
+}
+
+.account-link:hover{
+    color: var(--accent-gold);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
 /* Главная страница */
 /* 3. Промо-баннер (Hero) и стиль кнопок */
 .hero {
@@ -177,7 +191,6 @@ nav a:hover {
     display: flex;
     justify-content: center;
     align-items: center;
-/*     Дополнительные стили контейнера */
 }
 
 .product-media img {
@@ -429,9 +442,33 @@ main > h1 {
     width: 100%;
 }
 
+/* Регистрация */
+.auth {
+    max-width: 37.5rem;
+    margin-inline: auto;
+    padding: 0 5% 4rem;
+}
 
+.enter {
+    color: var(--color-stone);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
 
+.enter:hover {
+    color: var(--accent-gold);
+}
 
+.auth > h1 {
+    padding: 3rem 0 1rem;
+    font-size: 2.2rem;
+    color: var(--text-light);
+}
+
+.auth > p {
+    padding: 1rem 0 0;
+}
 /* Подвал */
 footer {
     display: flex;
@@ -476,7 +513,9 @@ footer address a:hover {
         text-align: left;
         gap: 1.5rem;
     }
-
+    .account-link {
+        padding: 0.45rem;
+    }
     nav ul {
         flex-wrap: wrap;
         gap: 1rem;
