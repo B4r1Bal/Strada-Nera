@@ -1,27 +1,9 @@
 const registerForm = document.querySelector("#register-form");
 
-// login
-const loginError = document.querySelector("#login-error"); // Находит span
-const loginInput = document.querySelector("#login");         // Находит input login
-
-// email
-const emailError = document.querySelector("#email-error");
-const emailInput = document.querySelector("#email");
-
-//password
-const passwordError = document.querySelector("#password-error");
-const passwordInput = document.querySelector("#password");
-
-// password-confirm
-const passwordConfirmError = document.querySelector("#password-confirm-error");
-const passwordConfirmInput = document.querySelector("#password-confirm");
-
-const pushMessage = document.querySelector("#registration-successful");
-
-function validateLogin(loginInput) {
-    const loginValue = loginInput.value.trim();
-    if (loginValue === "") {
-        return "Введите логин";
+function validateText(textInput, text) {
+    const textValue = textInput.value.trim();
+    if (textValue === "") {
+        return text;
     }
     else {
         return "";
@@ -32,10 +14,8 @@ function validateEmail(emailInput) {
     if (emailValue === "") {
         return "Введите email";
     }
-
     // При отсутствии элемента .lastIndexOf(".") возвращает -1. Тогда условие emailValue.lastIndexOf(".") < emailValue.lastIndexOf("@") всегда выполняется.
-    else if (!emailValue.includes("@") || emailValue.lastIndexOf(".") < emailValue.lastIndexOf("@")) {      
-                                                                                                            
+    else if (!emailValue.includes("@") || emailValue.lastIndexOf(".") < emailValue.lastIndexOf("@")) {                                                                                               
         return "Неверный формат email";
     }
     else {
@@ -70,28 +50,83 @@ function validatePasswordConfirm(passwordConfirmInput, passwordInput) {
     }
 }
 
-registerForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+if (registerForm !== null) {
 
-    const loginMessage = validateLogin(loginInput);
-    const emailMessage = validateEmail(emailInput);
-    const passwordMessage = validatePassword(passwordInput);
-    const passwordConfirmMessage = validatePasswordConfirm(passwordConfirmInput, passwordInput);
+    // login
+    const loginError = document.querySelector("#login-error"); // Находит span
+    const loginInput = document.querySelector("#login");         // Находит input login
 
-    const formIsTrue = (loginMessage === "" && emailMessage === "" && passwordMessage === "" && passwordConfirmMessage === "");
+    // email
+    const emailError = document.querySelector("#email-error");
+    const emailInput = document.querySelector("#email");
 
-    loginError.textContent = loginMessage;
-    emailError.textContent = emailMessage;
-    passwordError.textContent = passwordMessage;
-    passwordConfirmError.textContent = passwordConfirmMessage;
+    //password
+    const passwordError = document.querySelector("#password-error");
+    const passwordInput = document.querySelector("#password");
 
-    if (formIsTrue) {
-        pushMessage.textContent = "Все поля верные";
-    }
-    else {
-        pushMessage.textContent = "";
-    }
-});
+    // password-confirm
+    const passwordConfirmError = document.querySelector("#password-confirm-error");
+    const passwordConfirmInput = document.querySelector("#password-confirm");
 
+    const pushMessage = document.querySelector("#registration-successful");
+    registerForm.addEventListener("submit", function (event) {
+        event.preventDefault();
 
+        const loginMessage = validateText(loginInput, "Введите логин");
+        const emailMessage = validateEmail(emailInput);
+        const passwordMessage = validatePassword(passwordInput);
+        const passwordConfirmMessage = validatePasswordConfirm(passwordConfirmInput, passwordInput);
 
+        const formIsTrue = (loginMessage === "" && emailMessage === "" && passwordMessage === "" && passwordConfirmMessage === "");
+
+        loginError.textContent = loginMessage;
+        emailError.textContent = emailMessage;
+        passwordError.textContent = passwordMessage;
+        passwordConfirmError.textContent = passwordConfirmMessage;
+
+        if (formIsTrue) {
+            pushMessage.textContent = "Все поля верные";
+        }
+        else {
+            pushMessage.textContent = "";
+        }
+    });
+}
+
+const feedbackForm = document.querySelector("#feedback-form");
+
+if (feedbackForm !== null) {
+
+    // name
+    const nameError = document.querySelector("#name-error");
+    const nameInput = document.querySelector("#name");
+
+    // email
+    const emailError = document.querySelector("#email-feedback-error");
+    const emailInput = document.querySelector("#emailFeedback");
+
+    // message
+    const messageError = document.querySelector("#message-error");
+    const messageInput = document.querySelector("#message");
+
+    const pushMessage = document.querySelector("#registration-successful");
+    feedbackForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const nameMessage = validateText(nameInput, "Введите ваше имя");
+        const emailMessage = validateEmail(emailInput);
+        const textMessage = validateText(messageInput, "Введите сообщение");
+        const formIsTrue = (nameMessage === "" && emailMessage === "" && textMessage === "");
+
+        nameError.textContent = nameMessage;
+        emailError.textContent = emailMessage;
+        messageError.textContent = textMessage;
+
+        if (formIsTrue) {
+            pushMessage.textContent = "Все поля верные";
+        }
+        else {
+            pushMessage.textContent = "";
+        }
+    });
+}     

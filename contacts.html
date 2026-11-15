@@ -34,25 +34,29 @@
                 <p><strong>Режим работы:</strong> Пн-Вс: 10:00 — 21:00</p>
             </div>
 
-            <form class="contact-form">
+            <form novalidate id="feedback-form" class="contact-form">
                 <h2>Форма обратной связи</h2>
 
                 <div class="form-group">
                     <label for="name">Ваше имя:</label>
-                    <input type="text" id="name" name="name" placeholder="Иван Иванов" required>
+                    <input type="text" id="name" name="name" placeholder="Иван Иванов" required aria-describedby="name-error">
+                    <span class="form-error" id="name-error"></span>
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Электронная почта:</label>
-                    <input type="email" id="email" name="email" placeholder="example@mail.ru" required>
+                    <label for="emailFeedback">Электронная почта:</label>
+                    <input type="email" id="emailFeedback" name="email" placeholder="example@mail.ru" required aria-describedby="email-feedback-error">
+                    <span class="form-error" id="email-feedback-error"></span>
                 </div>
 
                 <div class="form-group">
                     <label for="message">Сообщение:</label>
-                    <textarea id="message" name="message" rows="4" placeholder="Ваш вопрос..."></textarea>
+                    <textarea id="message" name="message" rows="4" placeholder="Ваш вопрос..." required aria-describedby="message-error"></textarea>
+                    <span class="form-error" id="message-error"></span>
                 </div>
 
-                <button type="button" class="btn">Отправить</button>
+                <button type="submit" class="btn">Отправить</button>
+                <span class="registration-successful" id="registration-successful" aria-live="polite"></span>
             </form>
         </section>
     </main>
@@ -67,5 +71,6 @@
         </address>
         <p>&copy; 2026 Strada Nera. Премиальные автоаксессуары.</p>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>
