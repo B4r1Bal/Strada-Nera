@@ -5,6 +5,8 @@
     --color-stone: #686B6B; /* Stone: разделители, рамки и иконки */
     --accent-gold: #C9B487; /* Metallic Gold: кнопки, логотип, акценты */
     --text-light: #F5F5F5; /* Off White: основной текст */
+    --color-error: #ff8255; /* Цвет ошибки */
+    --color-successful: #C9ff87;
     --font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -470,6 +472,23 @@ main > h1 {
 .auth > p {
     padding: 1rem 0 0;
 }
+
+.form-error {
+    display: block;
+    font-size: 0.8rem;
+    min-height: 1.28rem;
+    color: var(--color-error);
+    margin-top: 0.3rem;
+}
+
+.registration-successful {
+    display: block;
+    font-size: 1rem;
+    min-height: 1.6rem;
+    color: var(--color-successful);
+    margin-top: 1rem;
+}
+
 /* Подвал */
 footer {
     display: flex;
