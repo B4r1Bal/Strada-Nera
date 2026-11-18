@@ -129,4 +129,116 @@ if (feedbackForm !== null) {
             pushMessage.textContent = "";
         }
     });
-}     
+}
+
+const catalogGrid = document.querySelector("#catalog-grid");
+if (catalogGrid !== null) {
+
+    const carModels = {
+        mercedes: [
+            { value: "c-class", textContent: "C-Class" },
+            { value: "e-class", textContent: "E-Class" },
+            { value: "s-class", textContent: "S-Class" }
+        ],
+        bmw: [
+            { value: "3-series", textContent: "3 Series" },
+            { value: "5-series", textContent: "5 Series" },
+            { value: "x5", textContent: "X5" }
+        ],
+        maserati: [
+            { value: "ghibli", textContent: "Ghibli" },
+            { value: "levante", textContent: "Levante" }
+        ],
+        "": [
+            { value: "c-class", textContent: "C-Class" },
+            { value: "e-class", textContent: "E-Class" },
+            { value: "s-class", textContent: "S-Class" },
+            { value: "3-series", textContent: "3 Series" },
+            { value: "5-series", textContent: "5 Series" },
+            { value: "x5", textContent: "X5" },
+            { value: "ghibli", textContent: "Ghibli" },
+            { value: "levante", textContent: "Levante" }
+        ]
+    };
+
+    const filterForm = document.querySelector("#filter-form");
+    const cards = catalogGrid.querySelectorAll(".product-card");
+
+    const brandSelect = document.querySelector("#brand");
+    const modelSelect = document.querySelector("#model");
+    const sortSelect = document.querySelector("#sort");
+
+    function showModels(brand) {
+        const models = carModels[brand];
+        modelSelect.innerHTML = '<option value="">Все модели</option>';
+        models.forEach(function (model) {
+            const option = document.createElement("option");
+            option.value = model.value;
+            option.textContent = model.textContent;
+            modelSelect.appendChild(option);
+        });
+    }
+
+    function sortPriceFilter(sortValue) {
+        const cardsArray = Array.from(cards);
+        if (sortValue === "price-asc") {
+            cardsArray.sort(function (a, b) { return Number(a.dataset.price) - Number(b.dataset.price); });
+        }
+        else if (sortValue === "price-desc") {
+            cardsArray.sort(function (a, b) { return Number(b.dataset.price) - Number(a.dataset.price); });
+        }
+        cardsArray.forEach(function (card) { catalogGrid.appendChild(card); });
+    }
+
+    filterForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const brandSelectValue = brandSelect.value;
+        const modelSelectValue = modelSelect.value;
+
+        cards.forEach(function (card) {
+
+            const brandCard = card.dataset.brands.split(" ");
+            const modelCard = card.dataset.models.split(" ");
+
+            card.classList.toggle("hidden", !((brandSelectValue === "" || brandCard.includes(brandSelectValue)) && (modelSelectValue === "" || modelCard.includes(modelSelectValue))));
+        });
+
+        sortPriceFilter(sortSelect.value);
+    });
+
+    filterForm.addEventListener("reset", function () {
+        cards.forEach(function (card) {
+            card.classList.remove("hidden");
+        });
+        showModels("");
+        sortPriceFilter("popular");
+    });
+
+    brandSelect.addEventListener("change", function () {
+        showModels(brandSelect.value);
+    });
+
+    
+    
+    let USD = null;
+    async function loadUsdRate() {
+        if (USD === null) {
+            const response = await fetch("https://www.cbr-xml-daily.ru/daily_json.js");
+            const data = await response.json();
+            USD = data.Valute.USD.Value;
+        }
+        return USD;
+    }
+    const currencyButton = document.querySelector("#currency");
+    currencyButton.addEventListener("click", async function () {
+        const rate = await loadUsdRate();
+        cards.forEach(function (card) {
+            const currencyPrice = card.querySelector(".price");
+            const usdPrice = card.dataset.price / rate;
+            const priceText = usdPrice.toFixed(2) + " $";
+            currencyPrice.textContent = priceText;
+        });
+    });
+}
+   

@@ -322,10 +322,31 @@ main > h1 {
     padding: 1rem 5% 4rem;
 }
 
+.currency-h2 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.catalog-products .currency-h2 h2 {
+    line-height: 1;
+}
+
+.currency-h2 .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+}
+
+.currency-h2 .btn svg {
+    width: 18px;
+    height: 18px;
+}
+
 .catalog-products h2 {
     font-size: 2rem;
     color: var(--text-light);
-    margin-bottom: 2rem;
 }
 
 /* Сетка товаров только внутри страницы каталога */
@@ -335,6 +356,11 @@ main > h1 {
     gap: 1.5rem;
     padding: 0;
     margin: 0;
+}
+
+.hidden 
+{
+    display: none;
 }
 
 /* Корзина */
