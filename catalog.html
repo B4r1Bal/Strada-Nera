@@ -73,24 +73,32 @@
         <section class="catalog-products">
             <div class="currency-h2">
                 <h2>Все товары</h2>
-                <button id="currency" type="button" class="btn" aria-label="Показать цены в долларах">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-currency-ruble">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M8 19v-14h6a3 3 0 0 1 0 6h-8" />
-                        <path d="M14 15h-8" />
-                    </svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrows-left-right">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M21 17l-18 0" />
-                        <path d="M6 10l-3 -3l3 -3" />
-                        <path d="M3 7l18 0" />
-                        <path d="M18 20l3 -3l-3 -3" />
-                    </svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-currency-dollar">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M16.7 8a3 3 0 0 0 -2.7 -2h-4a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-4a3 3 0 0 1 -2.7 -2" />
-                        <path d="M12 3v3m0 12v3" />
-                    </svg>
+                <button id="currency" type="button" class="currency-toggle" aria-pressed="false" aria-label="Показать цены в долларах">
+                    <span class="currency-option currency-option--rub">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-currency-ruble">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M8 19v-14h6a3 3 0 0 1 0 6h-8" />
+                            <path d="M14 15h-8" />
+                        </svg>
+                        <span>RUB</span>
+                    </span>
+                    <span class="currency-swap" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrows-left-right">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M21 17l-18 0" />
+                            <path d="M6 10l-3 -3l3 -3" />
+                            <path d="M3 7l18 0" />
+                            <path d="M18 20l3 -3l-3 -3" />
+                        </svg>
+                    </span>
+                    <span class="currency-option currency-option--usd">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-currency-dollar">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <path d="M16.7 8a3 3 0 0 0 -2.7 -2h-4a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-4a3 3 0 0 1 -2.7 -2" />
+                            <path d="M12 3v3m0 12v3" />
+                        </svg>
+                        <span>USD</span>
+                    </span>
                 </button>
             </div>
             <div id="catalog-grid" class="product-grid">

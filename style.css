@@ -325,7 +325,8 @@ main > h1 {
 .currency-h2 {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
     margin-bottom: 2rem;
 }
 
@@ -333,15 +334,89 @@ main > h1 {
     line-height: 1;
 }
 
-.currency-h2 .btn {
+.currency-toggle {
     display: inline-flex;
     align-items: center;
-    padding: 0.5rem 1rem;
+    gap: 0.35rem;
+    padding: 0.25rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--color-stone);
+    border-radius: 2px;
+    color: var(--text-light);
+    font-family: var(--font-family);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
-.currency-h2 .btn svg {
-    width: 18px;
-    height: 18px;
+.currency-toggle:hover {
+    border-color: var(--accent-gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(201, 180, 135, 0.14);
+}
+
+.currency-toggle:active {
+    transform: translateY(0);
+}
+
+.currency-toggle:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.currency-toggle.is-usd {
+    border-color: var(--accent-gold);
+}
+
+.currency-toggle.is-loading {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.currency-toggle.is-error {
+    border-color: var(--color-error);
+}
+
+.currency-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 1px;
+    color: var(--color-stone);
+    background-color: transparent;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.currency-toggle:not(.is-usd) .currency-option--rub,
+.currency-toggle.is-usd .currency-option--usd {
+    background-color: var(--accent-gold);
+    color: var(--bg-main);
+}
+
+.currency-swap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.15rem;
+    color: var(--accent-gold);
+    transition: transform 0.35s ease, color 0.3s ease;
+}
+
+.currency-toggle.is-usd .currency-swap {
+    transform: rotate(180deg);
+}
+
+.currency-option svg {
+    width: 16px;
+    height: 16px;
+}
+
+.currency-swap svg {
+    width: 15px;
+    height: 15px;
 }
 
 .catalog-products h2 {

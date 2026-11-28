@@ -222,23 +222,73 @@ if (catalogGrid !== null) {
     
     
     let USD = null;
+    let isUsd = false;
+
+    function formatRubPrice(price) {
+        return String(price).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    }
+
+    function formatUsdPrice(price, rate) {
+        const usdPrice = Number(price) / rate;
+        return usdPrice.toFixed(2) + " $";
+    }
+
     async function loadUsdRate() {
         if (USD === null) {
             const response = await fetch("https://www.cbr-xml-daily.ru/daily_json.js");
+            if (!response.ok) {
+                throw new Error("Failed to load exchange rate: " + response.status);
+            }
             const data = await response.json();
             USD = data.Valute.USD.Value;
         }
         return USD;
     }
+
     const currencyButton = document.querySelector("#currency");
-    currencyButton.addEventListener("click", async function () {
-        const rate = await loadUsdRate();
-        cards.forEach(function (card) {
-            const currencyPrice = card.querySelector(".price");
-            const usdPrice = card.dataset.price / rate;
-            const priceText = usdPrice.toFixed(2) + " $";
-            currencyPrice.textContent = priceText;
+    if (currencyButton !== null) {
+        currencyButton.addEventListener("click", async function () {
+            if (currencyButton.disabled) {
+                return;
+            }
+
+            currencyButton.classList.remove("is-error");
+
+            if (isUsd) {
+                cards.forEach(function (card) {
+                    const currencyPrice = card.querySelector(".price");
+                    currencyPrice.textContent = formatRubPrice(card.dataset.price);
+                });
+                isUsd = false;
+                currencyButton.classList.remove("is-usd");
+                currencyButton.setAttribute("aria-pressed", "false");
+                currencyButton.setAttribute("aria-label", "Показать цены в долларах");
+                return;
+            }
+
+            currencyButton.disabled = true;
+            currencyButton.classList.add("is-loading");
+
+            try {
+                const rate = await loadUsdRate();
+                cards.forEach(function (card) {
+                    const currencyPrice = card.querySelector(".price");
+                    currencyPrice.textContent = formatUsdPrice(card.dataset.price, rate);
+                });
+                isUsd = true;
+                currencyButton.classList.add("is-usd");
+                currencyButton.setAttribute("aria-pressed", "true");
+                currencyButton.setAttribute("aria-label", "Показать цены в рублях");
+                currencyButton.title = "Курс ЦБ РФ: 1 $ = " + rate.toFixed(2) + " ₽";
+            } catch (error) {
+                console.error(error);
+                currencyButton.classList.add("is-error");
+                currencyButton.title = "Не удалось загрузить курс доллара";
+            } finally {
+                currencyButton.disabled = false;
+                currencyButton.classList.remove("is-loading");
+            }
         });
-    });
+    }
 }
    
