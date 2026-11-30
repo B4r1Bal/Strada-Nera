@@ -131,6 +131,69 @@ if (feedbackForm !== null) {
     });
 }
 
+const mapContainer = document.querySelector("#map");
+if (mapContainer !== null) {
+    const MAP_KEY = "f98316d4-add3-4657-a52a-90635ed9e5ce";
+    const SHOP_COORDINATES = [30.315760, 59.916365]
+    function loadMapScript() {
+        return new Promise(function (resolve, reject) {
+            const script = document.createElement("script");
+            script.referrerPolicy = "strict-origin-when-cross-origin";
+            script.src = "https://api-maps.yandex.ru/v3/?apikey=" + MAP_KEY + "&lang=ru_RU";
+            script.addEventListener("load", resolve);
+            script.addEventListener("error", function () {
+                reject(new Error("Failed to load map script"));
+            });
+            document.head.append(script);
+        });
+    }
+
+    const mapStatus = document.querySelector("#map-status");
+    async function showMap() {
+        mapStatus.classList.remove("is-error");
+        mapStatus.classList.add("is-loading");
+        mapStatus.textContent = "Загрузка карты…";
+        try {
+            await loadMapScript();
+            await ymaps3.ready;
+            const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
+            const map = new YMap(
+                mapContainer,
+                {
+                    location: {
+                        center: SHOP_COORDINATES,
+                        zoom: 16
+                    }
+                }
+            );
+            map.addChild(new YMapDefaultSchemeLayer());
+
+            map.addChild(new YMapDefaultFeaturesLayer());
+            const markerElement = document.createElement("div");
+            markerElement.className = "map-marker";
+            markerElement.textContent = "Strada Nera";
+
+            const marker = new YMapMarker(
+                {
+                    coordinates: SHOP_COORDINATES
+                },
+                markerElement
+            );
+            map.addChild(marker);
+
+            mapStatus.textContent = "";
+        } catch (error) {
+            console.error(error);
+            mapStatus.classList.add("is-error");
+            mapStatus.textContent = "Не удалось загрузить карту. Мы находимся по адресу, указанному выше.";
+        } finally {
+            mapStatus.classList.remove("is-loading");
+        }
+    }
+
+    showMap();
+}
+
 const catalogGrid = document.querySelector("#catalog-grid");
 if (catalogGrid !== null) {
 
