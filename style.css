@@ -570,19 +570,68 @@ main > h1 {
 }
 
 .map-marker {
-    background: var(--bg-card);
-    color: var(--text-light);
-    padding: 10px 16px;
-    border-radius: 1px;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    border: 1px solid var(--color-stone);
-    transition: border-color 0.3s ease-out;
+    position: relative;
+    width: 0;
+    height: 0;
+    cursor: pointer;
 }
 
-.map-marker:hover {
-    border: 1px solid var(--accent-gold);  
+.map-marker-label {
+    position: absolute;
+    left: 0;
+    bottom: 14px;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    color: var(--text-light);
+    padding: 7px 14px;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid var(--accent-gold);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.map-marker-label::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 8px solid var(--accent-gold);
+}
+
+.map-marker-label::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 1px);
+    transform: translateX(-50%);
+    z-index: 1;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--bg-card);
+}
+
+.map-marker-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    border: 2px solid var(--bg-main);
+    box-shadow: 0 0 0 2px rgba(201, 180, 135, 0.45);
+    transform: translate(-50%, -50%);
+}
+
+.map-marker:hover .map-marker-label {
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
 }
 /* Регистрация */
 .auth {

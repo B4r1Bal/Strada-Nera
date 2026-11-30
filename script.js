@@ -134,7 +134,7 @@ if (feedbackForm !== null) {
 const mapContainer = document.querySelector("#map");
 if (mapContainer !== null) {
     const MAP_KEY = "f98316d4-add3-4657-a52a-90635ed9e5ce";
-    const SHOP_COORDINATES = [30.315760, 59.916365]
+    const SHOP_COORDINATES = [30.315720, 59.916580];
     function loadMapScript() {
         return new Promise(function (resolve, reject) {
             const script = document.createElement("script");
@@ -162,7 +162,7 @@ if (mapContainer !== null) {
                 {
                     location: {
                         center: SHOP_COORDINATES,
-                        zoom: 16
+                        zoom: 16.5
                     }
                 }
             );
@@ -171,7 +171,16 @@ if (mapContainer !== null) {
             map.addChild(new YMapDefaultFeaturesLayer());
             const markerElement = document.createElement("div");
             markerElement.className = "map-marker";
-            markerElement.textContent = "Strada Nera";
+            markerElement.title = "Strada Nera — ул. 1-я Красноармейская, д. 1/21";
+
+            const markerLabel = document.createElement("span");
+            markerLabel.className = "map-marker-label";
+            markerLabel.textContent = "Strada Nera";
+
+            const markerPin = document.createElement("span");
+            markerPin.className = "map-marker-pin";
+
+            markerElement.append(markerLabel, markerPin);
 
             const marker = new YMapMarker(
                 {
