@@ -134,7 +134,7 @@ if (feedbackForm !== null) {
 const mapContainer = document.querySelector("#map");
 if (mapContainer !== null) {
     const MAP_KEY = "f98316d4-add3-4657-a52a-90635ed9e5ce";
-    const SHOP_COORDINATES = [30.315720, 59.916580];
+    const MAP_LOCATION = { center: [30.315720, 59.916580], zoom: 16.5, duration: 400 };
     function loadMapScript() {
         return new Promise(function (resolve, reject) {
             const script = document.createElement("script");
@@ -161,18 +161,27 @@ if (mapContainer !== null) {
                 mapContainer,
                 {
                     location: {
-                        center: SHOP_COORDINATES,
-                        zoom: 16.5
+                        center: MAP_LOCATION.center,
+                        zoom: MAP_LOCATION.zoom
                     }
                 }
             );
             map.addChild(new YMapDefaultSchemeLayer());
 
             map.addChild(new YMapDefaultFeaturesLayer());
-            const markerElement = document.createElement("div");
+            const markerElement = document.createElement("button");
+            markerElement.type = "button";
             markerElement.className = "map-marker";
-            markerElement.title = "Strada Nera — ул. 1-я Красноармейская, д. 1/21";
-
+            markerElement.setAttribute("aria-label", "Strada Nera — ул. 1-я Красноармейская, д. 1/21");
+            markerElement.addEventListener("click", function () {
+                map.update({
+                    location: {
+                        center: MAP_LOCATION.center,
+                        zoom: MAP_LOCATION.zoom,
+                        duration: MAP_LOCATION.duration
+                    }
+                });
+            });
             const markerLabel = document.createElement("span");
             markerLabel.className = "map-marker-label";
             markerLabel.textContent = "Strada Nera";
@@ -184,7 +193,7 @@ if (mapContainer !== null) {
 
             const marker = new YMapMarker(
                 {
-                    coordinates: SHOP_COORDINATES
+                    coordinates: MAP_LOCATION.center
                 },
                 markerElement
             );
