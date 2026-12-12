@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -208,3 +209,5 @@ def get_cart(user=Depends(get_current_user)):
     finally:
         connection.close()
     return [dict(row) for row in rows]
+
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
