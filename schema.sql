@@ -1,4 +1,4 @@
-﻿CREATE TABLE users (
+CREATE TABLE users (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	login TEXT NOT NULL UNIQUE,
 	email TEXT NOT NULL UNIQUE,
@@ -37,5 +37,11 @@ CREATE TABLE user_products (
 	product_id INTEGER NOT NULL REFERENCES products(id),
 	quantity INTEGER NOT NULL CHECK (quantity > 0),
 	status TEXT NOT NULL CHECK (status IN ('in_cart', 'purchased', 'returned')),
+	created_at TEXT NOT NULL
+);
+
+CREATE TABLE sessions (
+	token TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id),
 	created_at TEXT NOT NULL
 );
