@@ -1,9 +1,11 @@
 import sqlite3
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
 from pydantic import BaseModel
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+import secrets
+from datetime import datetime, timezone
 
 
 DB_PATH = Path(__file__).parent / "strada_nera.db"
@@ -80,14 +82,14 @@ def register(data: RegisterData):
         raise HTTPException(status_code=400, detail="Поле 'логин' не может быть пустым")
     if not data.email:
         raise HTTPException(status_code=400, detail="Поле 'почта' не может быть пустым")
-    if data.email.find("@") < 1:
-        raise HTTPException(status_code=400, detail="Символ @ не может стоять первым в почте")
     if "@" not in data.email:
         raise HTTPException(status_code=400, detail="В почте должен быть знак @")
+    if data.email.find("@") < 1:
+        raise HTTPException(status_code=400, detail="Символ @ не может стоять первым в почте")
     if data.email.rfind(".") < data.email.rfind("@"):
         raise HTTPException(status_code=400, detail="После знака @ должна идти точка")
     if len(data.password) < 8:
-        raise HTTPException(status_code=400, detail="Пароль должен быть длинной 8 и более символов")
+        raise HTTPException(status_code=400, detail="Пароль должен быть длиной 8 и более символов")
 
     password_hash = hasher.hash(data.password)
     connection = get_connection()
@@ -102,4 +104,107 @@ def register(data: RegisterData):
         connection.close()
     return {"status": "ok"}
 
+class LoginData(BaseModel):
+    login: str
+    password: str
 
+@app.post("/api/login")
+def login(data: LoginData, response: Response):
+    login_value = data.login.strip()
+    connection = get_connection()
+    try:
+        row = connection.execute(
+              "SELECT id, password_hash FROM users WHERE login = ?", (login_value,)
+              ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        try:
+            hasher.verify(row["password_hash"], data.password)
+        except VerifyMismatchError:
+            raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        token = secrets.token_urlsafe(32)
+        connection.execute(
+            "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
+            (token, row["id"], datetime.now(timezone.utc).isoformat())
+        )
+        connection.commit()
+    finally:
+        connection.close()
+    response.set_cookie(key="session", value=token, httponly=True, samesite="lax", max_age=7 * 24 * 3600)
+    return {"status": "ok"}
+
+def get_current_user(session: str | None = Cookie(default=None)):
+    if session is None:
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    connection = get_connection()
+    try:
+        row = connection.execute(
+            "SELECT users.id, users.login, users.email FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token = ?",
+            (session,)
+        ).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    return dict(row)
+
+@app.get("/api/me")
+def me(user=Depends(get_current_user)):
+    return user
+
+@app.post("/api/logout")
+def logout(response: Response, session: str | None = Cookie(default=None)):
+    if session is not None:
+        connection = get_connection()
+        try:
+            connection.execute("DELETE FROM sessions WHERE token = ?", (session,))
+            connection.commit()
+        finally:
+            connection.close()
+    response.delete_cookie("session")
+    return {"status": "ok"}
+
+class CartItem(BaseModel):
+    product_id: int
+    quantity: int = 1
+
+@app.post("/api/cart")
+def add_to_cart(item: CartItem, user=Depends(get_current_user)):
+    if item.quantity < 1:
+        raise HTTPException(status_code=400, detail="Количество товаров не может быть меньше 1")
+    connection = get_connection()
+    try:
+        product = connection.execute(
+            "SELECT id FROM products WHERE id = ?", (item.product_id,)
+        ).fetchone()
+        if product is None:
+            raise HTTPException(status_code=404, detail="Такого товара нет")
+        cart_row = connection.execute(
+            "SELECT id FROM user_products WHERE user_id = ? AND product_id = ? AND status = 'in_cart'",
+            (user["id"], item.product_id)
+        ).fetchone()
+        if cart_row is not None:
+            connection.execute(
+                "UPDATE user_products SET quantity = quantity + ? WHERE id = ?",
+                (item.quantity, cart_row["id"])
+            )
+        else:
+            connection.execute(
+                "INSERT INTO user_products (user_id, product_id, quantity, status, created_at) VALUES (?, ?, ?, 'in_cart', ?)",
+                (user["id"], item.product_id, item.quantity, datetime.now(timezone.utc).isoformat())
+            )
+        connection.commit()
+    finally:
+        connection.close()
+    return {"status": "ok"}
+
+@app.get("/api/cart")
+def get_cart(user=Depends(get_current_user)):
+    connection = get_connection()
+    try:
+        rows = connection.execute(
+            "SELECT products.id AS product_id, products.name, products.price, products.image, user_products.quantity FROM user_products JOIN products ON products.id = user_products.product_id WHERE user_products.user_id = ? AND user_products.status = 'in_cart' ORDER BY user_products.id", (user["id"],)
+        ).fetchall()
+    finally:
+        connection.close()
+    return [dict(row) for row in rows]
