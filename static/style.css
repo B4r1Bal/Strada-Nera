@@ -94,8 +94,21 @@ nav a:hover {
     white-space: nowrap;
 }
 
-.account-info .btn {
-    padding: 0.5rem 1rem;
+/* Кнопка «Выйти» в шапке — в стиле пунктов меню */
+#logout-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent-gold);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+#logout-button:hover {
+    color: var(--text-light);
 }
 /* Главная страница */
 /* 3. Промо-баннер (Hero) и стиль кнопок */
@@ -467,6 +480,23 @@ main > h1 {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+}
+
+/* Сообщение статуса корзины: приглашение войти, пустая корзина */
+#cart-status {
+    color: var(--color-stone);
+}
+
+#cart-status a {
+    color: var(--accent-gold);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+    transition: color 0.3s ease;
+}
+
+#cart-status a:hover {
+    color: var(--text-light);
 }
 
 .cart-table {
