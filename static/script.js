@@ -58,6 +58,10 @@ function validatePasswordConfirm(passwordConfirmInput, passwordInput) {
     }
 }
 
+function formatRubPrice(price) {
+    return String(price).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+}
+
 if (registerForm !== null) {
 
     // login
@@ -308,104 +312,127 @@ if (mapContainer !== null) {
 
 const catalogGrid = document.querySelector("#catalog-grid");
 if (catalogGrid !== null) {
+    let brands = [];
 
-    const carModels = {
-        mercedes: [
-            { value: "c-class", textContent: "C-Class" },
-            { value: "e-class", textContent: "E-Class" },
-            { value: "s-class", textContent: "S-Class" }
-        ],
-        bmw: [
-            { value: "3-series", textContent: "3 Series" },
-            { value: "5-series", textContent: "5 Series" },
-            { value: "x5", textContent: "X5" }
-        ],
-        maserati: [
-            { value: "ghibli", textContent: "Ghibli" },
-            { value: "levante", textContent: "Levante" }
-        ],
-        "": [
-            { value: "c-class", textContent: "C-Class" },
-            { value: "e-class", textContent: "E-Class" },
-            { value: "s-class", textContent: "S-Class" },
-            { value: "3-series", textContent: "3 Series" },
-            { value: "5-series", textContent: "5 Series" },
-            { value: "x5", textContent: "X5" },
-            { value: "ghibli", textContent: "Ghibli" },
-            { value: "levante", textContent: "Levante" }
-        ]
-    };
-
+    const catalogStatus = document.querySelector("#catalog-status");
     const filterForm = document.querySelector("#filter-form");
-    const cards = catalogGrid.querySelectorAll(".product-card");
-
     const brandSelect = document.querySelector("#brand");
     const modelSelect = document.querySelector("#model");
     const sortSelect = document.querySelector("#sort");
 
-    function showModels(brand) {
-        const models = carModels[brand];
+    async function loadBrands() {
+        const response = await fetch("/api/brands");
+        if (!response.ok) {
+            throw new Error("Не удалось загрузить марки автомобилей: " + response.status);
+        }
+        brands = await response.json();
+        brands.forEach(function (brand) {
+            const option = document.createElement("option");
+            option.value = brand.id;
+            option.textContent = brand.name;
+            brandSelect.appendChild(option);
+        });
+        showModels("");
+    }
+
+    function showModels(brandId) {
         modelSelect.innerHTML = '<option value="">Все модели</option>';
+        let models;
+        if (brandId === "") {
+            models = brands.flatMap(function (brand) {
+                return brand.models;
+            });
+        }
+        else {
+            const brand = brands.find(function (item) {
+                return item.id === Number(brandId);
+            });
+            models = brand.models;
+        }
         models.forEach(function (model) {
             const option = document.createElement("option");
-            option.value = model.value;
-            option.textContent = model.textContent;
+            option.value = model.id;
+            option.textContent = model.name;
             modelSelect.appendChild(option);
         });
     }
 
-    function sortPriceFilter(sortValue) {
-        const cardsArray = Array.from(cards);
-        if (sortValue === "price-asc") {
-            cardsArray.sort(function (a, b) { return Number(a.dataset.price) - Number(b.dataset.price); });
-        }
-        else if (sortValue === "price-desc") {
-            cardsArray.sort(function (a, b) { return Number(b.dataset.price) - Number(a.dataset.price); });
-        }
-        cardsArray.forEach(function (card) { catalogGrid.appendChild(card); });
+    function renderProducts(products) {
+        catalogGrid.innerHTML = "";
+        products.forEach(function (product) {
+            const card = document.createElement("a");
+            card.className = "product-card";
+            card.href = "product.html?id=" + product.id;
+            card.dataset.price = product.price;
+
+            const img = document.createElement("img");
+            img.src = product.image;
+            img.alt = product.name;
+
+            const title = document.createElement("h3");
+            title.textContent = product.name;
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = formatPrice(product.price);
+
+            card.append(img, title, price);
+            catalogGrid.appendChild(card);
+        });
     }
 
-    filterForm.addEventListener("submit", function (event) {
-        event.preventDefault();
+    async function loadProducts() {
+        const params = new URLSearchParams();
+        if (brandSelect.value !== "") {
+            params.set("brand_id", brandSelect.value);
+        }
+        if (modelSelect.value !== "") {
+            params.set("model_id", modelSelect.value);
+        }
+        params.set("sort", sortSelect.value);
+        try {
+            catalogStatus.textContent = "Загрузка…";
+            const response = await fetch("/api/products?" + params);
+            if (!response.ok) {
+                throw new Error("Не удалось загрузить товар: " + response.status);
+            }
+            const products = await response.json();
+            renderProducts(products);
+            if (products.length === 0) {
+                catalogStatus.textContent = "Ничего не найдено";
+            }
+            else {
+                catalogStatus.textContent = "";
+            }
+        }
+        catch (error) {
+            console.error(error);
+            catalogGrid.innerHTML = "";
+            catalogStatus.textContent = "Не удалось загрузить каталог";
+        }
+    }
 
-        const brandSelectValue = brandSelect.value;
-        const modelSelectValue = modelSelect.value;
-
-        cards.forEach(function (card) {
-
-            const brandCard = card.dataset.brands.split(" ");
-            const modelCard = card.dataset.models.split(" ");
-
-            card.classList.toggle("hidden", !((brandSelectValue === "" || brandCard.includes(brandSelectValue)) && (modelSelectValue === "" || modelCard.includes(modelSelectValue))));
-        });
-
-        sortPriceFilter(sortSelect.value);
-    });
-
-    filterForm.addEventListener("reset", function () {
-        cards.forEach(function (card) {
-            card.classList.remove("hidden");
-        });
-        showModels("");
-        sortPriceFilter("popular");
-    });
-
-    brandSelect.addEventListener("change", function () {
-        showModels(brandSelect.value);
-    });
-
-    
-    
     let USD = null;
     let isUsd = false;
 
-    function formatRubPrice(price) {
-        return String(price).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    function formatPrice(price) {
+        if (isUsd && USD !== null) {
+            return formatUsdPrice(price, USD);
+        }
+        else {
+            return formatRubPrice(price);
+        }
     }
 
     function formatUsdPrice(price, rate) {
         const usdPrice = Number(price) / rate;
         return usdPrice.toFixed(2) + " $";
+    }
+
+    function updatePrices() {
+        catalogGrid.querySelectorAll(".product-card").forEach(function (card) {
+            card.querySelector(".price").textContent = formatPrice(card.dataset.price);
+        });
     }
 
     async function loadUsdRate() {
@@ -430,11 +457,8 @@ if (catalogGrid !== null) {
             currencyButton.classList.remove("is-error");
 
             if (isUsd) {
-                cards.forEach(function (card) {
-                    const currencyPrice = card.querySelector(".price");
-                    currencyPrice.textContent = formatRubPrice(card.dataset.price);
-                });
                 isUsd = false;
+                updatePrices();
                 currencyButton.classList.remove("is-usd");
                 currencyButton.setAttribute("aria-pressed", "false");
                 currencyButton.setAttribute("aria-label", "Показать цены в долларах");
@@ -446,11 +470,8 @@ if (catalogGrid !== null) {
 
             try {
                 const rate = await loadUsdRate();
-                cards.forEach(function (card) {
-                    const currencyPrice = card.querySelector(".price");
-                    currencyPrice.textContent = formatUsdPrice(card.dataset.price, rate);
-                });
                 isUsd = true;
+                updatePrices();
                 currencyButton.classList.add("is-usd");
                 currencyButton.setAttribute("aria-pressed", "true");
                 currencyButton.setAttribute("aria-label", "Показать цены в рублях");
@@ -465,5 +486,26 @@ if (catalogGrid !== null) {
             }
         });
     }
+    brandSelect.addEventListener("change", function () {
+        showModels(brandSelect.value);
+    });
+
+    filterForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        loadProducts();
+    });
+
+    filterForm.addEventListener("reset", function () {
+        setTimeout(function () {
+            showModels("");
+            loadProducts();
+        }, 0);
+    });
+
+    loadBrands().catch(function (error) {
+        console.error(error);
+        catalogStatus.textContent = "Не удалось загрузить марки автомобилей";
+    });
+    loadProducts();
 }
    

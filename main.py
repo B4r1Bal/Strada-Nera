@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 DB_PATH = Path(__file__).parent / "strada_nera.db"
 hasher = PasswordHasher()
 
+SORT_ORDERS = {"price-asc": "price ASC", "price-desc": "price DESC", "popular": "id"}
+
 app = FastAPI()
 
 def get_connection():
@@ -24,18 +26,28 @@ def get_connection():
 def ping():
     return {"status": "ok"}
 
+
 @app.get("/api/products")
-def get_products():
+def get_products(brand_id: int | None = None, model_id: int | None = None, sort: str = "popular"):
+    conditions = []
+    values = []
+    if model_id is not None:
+        conditions.append("id IN (SELECT product_id FROM product_fitment WHERE car_model_id = ?)")
+        values.append(model_id)
+    if brand_id is not None:
+        conditions.append("id IN (SELECT product_fitment.product_id FROM product_fitment JOIN car_models ON car_models.id = product_fitment.car_model_id WHERE car_models.brand_id = ?)")
+        values.append(brand_id)
+    query = "SELECT id, name, price, image FROM products"
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    query += " ORDER BY " + SORT_ORDERS.get(sort, "id")
     connection = get_connection()
     try:
-        rows = connection.execute(
-            "SELECT id, name, price, image FROM products ORDER BY id"
-        ).fetchall()
+        rows = connection.execute(query, values).fetchall()
     finally:
         connection.close()
     return [dict(row) for row in rows]
-
-
+    
 def parse_specifications(text):
     if not text:
         return []
@@ -115,8 +127,8 @@ def login(data: LoginData, response: Response):
     connection = get_connection()
     try:
         row = connection.execute(
-              "SELECT id, password_hash FROM users WHERE login = ?", (login_value,)
-              ).fetchone()
+            "SELECT id, password_hash FROM users WHERE login = ?",
+            (login_value,)).fetchone()
         if row is None:
             raise HTTPException(status_code=401, detail="Неверный логин или пароль")
         try:
@@ -209,5 +221,23 @@ def get_cart(user=Depends(get_current_user)):
     finally:
         connection.close()
     return [dict(row) for row in rows]
+
+@app.get("/api/brands")
+def get_brands():
+    connection = get_connection()
+    try:
+        rows = connection.execute(
+            "SELECT brands.id AS brand_id, brands.name AS brand, car_models.id AS model_id, car_models.name AS model FROM brands JOIN car_models ON car_models.brand_id = brands.id ORDER BY brands.id, car_models.id"
+        ).fetchall()
+    finally:
+        connection.close()
+    brands = {}
+    for row in rows:
+        brand = brands.setdefault(
+            row["brand_id"],
+            {"id": row["brand_id"], "name": row["brand"], "models": []}
+        )
+        brand["models"].append({"id": row["model_id"], "name": row["model"]})
+    return list(brands.values())
 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
