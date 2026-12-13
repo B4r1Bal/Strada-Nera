@@ -26,7 +26,8 @@
         <h1>Корзина</h1>
 
         <section class="cart-section">
-            <table class="cart-table">
+            <p id="cart-status" aria-live="polite"></p>
+            <table class="cart-table hidden">
                 <thead>
                     <tr>
                         <th>Товар</th>
@@ -35,25 +36,12 @@
                         <th>Итого</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>Держатель для телефона</td>
-                        <td>1 шт.</td>
-                        <td>4 990 ₽</td>
-                        <td>4 990 ₽</td>
-                    </tr>
-                    <tr>
-                        <td>Коврики в салон кожаные</td>
-                        <td>1 шт.</td>
-                        <td>7 400 ₽</td>
-                        <td>7 400 ₽</td>
-                    </tr>
+                <tbody id="cart-body">
                 </tbody>
             </table>
 
-            <div class="cart-summary">
-                <p class="total-price"><strong>Общая стоимость:</strong> 12 390 ₽</p>
-                <button type="button" class="btn">Оформить заказ</button>
+            <div class="cart-summary hidden" id="cart-summary">
+                <p class="total-price"><strong>Общая стоимость:</strong> <span id="cart-total"></span></p>
             </div>
         </section>
     </main>
@@ -68,5 +56,6 @@
         </address>
         <p>&copy; 2026 Strada Nera. Премиальные автоаксессуары.</p>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>

@@ -573,6 +573,7 @@ if (productDetail !== null) {
     addButton.disabled = true;
 
     function renderProduct(product) {
+        document.title = product.name + " — Strada Nera";
         productImage.src = product.image;
         productImage.alt = product.name;
         productTitle.textContent = product.name;
@@ -607,6 +608,10 @@ if (productDetail !== null) {
         try {
             setStatus(productStatus, "Загрузка…", "is-pending");
             const response = await fetch("/api/products/" + productId);
+            if (response.status === 404 || response.status === 422) {
+                setStatus(productStatus, "Товар не найден", "is-error");
+                return;
+            }
             if (!response.ok) {
                 throw new Error("Не удалось загрузить товар: " + response.status);
             }
@@ -651,5 +656,72 @@ if (productDetail !== null) {
     });
 
     loadProduct();
+}
+
+const cartBody = document.querySelector("#cart-body");
+if (cartBody !== null) {
+    const cartTable = document.querySelector(".cart-table");
+    const cartSummary = document.querySelector("#cart-summary");
+    const cartTotal = document.querySelector("#cart-total");
+    const cartStatus = document.querySelector("#cart-status");
+
+    function renderCart(items) {
+        cartBody.innerHTML = "";
+        items.forEach(function (item) {
+            const row = document.createElement("tr");
+            const nameCell = document.createElement("td");
+            const quantityCell = document.createElement("td");
+            const priceCell = document.createElement("td");
+            const sumCell = document.createElement("td");
+
+            nameCell.textContent = item.name;
+            quantityCell.textContent = item.quantity + " шт.";
+            priceCell.textContent = formatRubPrice(item.price);
+            sumCell.textContent = formatRubPrice(item.price * item.quantity);
+
+            row.append(nameCell, quantityCell, priceCell, sumCell);
+            cartBody.appendChild(row);
+        });
+        const total = items.reduce(function (sum, item) {
+            return sum + item.price * item.quantity;
+        }, 0);
+        cartTotal.textContent = formatRubPrice(total);
+    }
+
+    async function loadCart() {
+        try {
+            setStatus(cartStatus, "Загрузка…", "is-pending");
+            const response = await fetch("/api/cart");
+            if (response.status === 401) {
+                setStatus(cartStatus, "Войдите, чтобы увидеть корзину ", "");
+                const link = document.createElement("a");
+                link.href = "login.html";
+                link.textContent = "Войти";
+                cartStatus.appendChild(link);
+                return;
+            }
+            if (!response.ok) {
+                throw new Error("Не удалось загрузить корзину: " + response.status);
+            }
+            const items = await response.json();
+            if (items.length === 0) {
+                setStatus(cartStatus, "Корзина пуста", "");
+                const link = document.createElement("a");
+                link.href = "catalog.html";
+                link.textContent = "Перейти в каталог";
+                cartStatus.appendChild(link);
+                return;
+            }
+            renderCart(items);
+            setStatus(cartStatus, "", "");
+            cartTable.classList.remove("hidden");
+            cartSummary.classList.remove("hidden");
+        }
+        catch (error) {
+            console.error(error);
+            setStatus(cartStatus, "Не удалось загрузить корзину", "is-error");
+        } 
+    }
+    loadCart();
 }
    

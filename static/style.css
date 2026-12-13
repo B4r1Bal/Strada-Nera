@@ -439,9 +439,8 @@ main > h1 {
     margin: 0;
 }
 
-.hidden 
-{
-    display: none;
+.hidden {
+    display: none !important;
 }
 
 /* Корзина */
