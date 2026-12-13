@@ -225,7 +225,7 @@ nav a:hover {
 /* Список характеристик */
 .specs-list {
     list-style: none; /* Убираем стандартные маркеры */
-    margin-bottom: 2rem;
+    margin-bottom: 0.8rem;
 }
 
 .specs-list li {
@@ -236,6 +236,12 @@ nav a:hover {
 
 .specs-list strong {
     color: var(--text-light);
+}
+
+/* Совместимость с марками автомобилей */
+#product-brands {
+    margin-bottom: 2rem;
+    color: var(--color-stone);
 }
 
 /* Каталог */

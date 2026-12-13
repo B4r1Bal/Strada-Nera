@@ -24,27 +24,21 @@
     </header>
     <main>
         <article class="product-detail">
-            
-
             <div class="product-media">
-                <img src="images/holder.png" alt="Магнитный держатель для телефона Strada Nera">
+                <img id="product-image" alt="">
             </div>
 
             <div class="product-info">
-                <h1>Держатель для телефона Strada Nera</h1>
-                <p class="price">4 990 ₽</p>
-                <p class="description">Премиальный магнитный держатель из анодированного алюминия и натуральной кожи. Надежно фиксирует смартфон даже при активном вождении.</p>
-
+                <h1 id="product-title"></h1>
+                <p class="price" id="product-price"></p>
+                <p class="description" id="product-description"></p>
 
                 <h2>Характеристики</h2>
-                <ul class="specs-list">
-                    <li><strong>Материал:</strong> Алюминий, натуральная кожа</li>
-                    <li><strong>Крепление:</strong> В дефлектор воздуховода</li>
-                    <li><strong>Совместимость:</strong> Совместим с MagSafe</li>
-                    <li><strong>Совместимые марки:</strong> Mercedes-Benz, BMW, Maserati</li>
-                </ul>
+                <ul class="specs-list" id="product-specs"></ul>
+                <p id="product-brands"></p>
 
-                <button type="button" class="btn">Добавить в корзину</button>
+                <button type="button" class="btn" id="add-to-cart">Добавить в корзину</button>
+                <p class="registration-successful" id="product-status" aria-live="polite"></p>
             </div>
         </article>
     </main>
@@ -59,5 +53,6 @@
         </address>
         <p>&copy; 2026 Strada Nera. Премиальные автоаксессуары.</p>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>

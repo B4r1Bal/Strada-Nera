@@ -508,4 +508,148 @@ if (catalogGrid !== null) {
     });
     loadProducts();
 }
+
+const featuredGrid = document.querySelector("#featured-grid");
+if (featuredGrid !== null) {
+    const featuredStatus = document.querySelector("#featured-status");
+
+    function renderFeatured(products) {
+        featuredGrid.innerHTML = "";
+        products.forEach(function (product) {
+            const card = document.createElement("a");
+            card.className = "product-card";
+            card.href = "product.html?id=" + product.id;
+
+            const img = document.createElement("img");
+            img.src = product.image;
+            img.alt = product.name;
+
+            const title = document.createElement("h3");
+            title.textContent = product.name;
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = formatRubPrice(product.price);
+
+            card.append(img, title, price);
+            featuredGrid.appendChild(card);
+        });
+    }
+
+    async function loadFeatured() {
+        try {
+            featuredStatus.textContent = "Загрузка…";
+            const response = await fetch("/api/products?sort=popular");
+            if (!response.ok) {
+                throw new Error("Не удалось загрузить товары: " + response.status);
+            }
+            const products = await response.json();
+            renderFeatured(products.slice(0, 6));
+            featuredStatus.textContent = "";
+        }
+        catch (error) {
+            console.error(error);
+            featuredGrid.innerHTML = "";
+            featuredStatus.textContent = "Не удалось загрузить товары";
+        }
+    }
+
+    loadFeatured();
+}
+
+const productDetail = document.querySelector(".product-detail");
+if (productDetail !== null) {
+    const productId = new URLSearchParams(window.location.search).get("id");
+    const productStatus = document.querySelector("#product-status");
+    const addButton = document.querySelector("#add-to-cart");
+
+    const productImage = document.querySelector("#product-image");
+    const productTitle = document.querySelector("#product-title");
+    const productPrice = document.querySelector("#product-price");
+    const productDescription = document.querySelector("#product-description");
+    const productSpecs = document.querySelector("#product-specs");
+    const productBrands = document.querySelector("#product-brands");
+
+    addButton.disabled = true;
+
+    function renderProduct(product) {
+        productImage.src = product.image;
+        productImage.alt = product.name;
+        productTitle.textContent = product.name;
+        productPrice.textContent = formatRubPrice(product.price);
+        productDescription.textContent = product.description;
+
+        productSpecs.innerHTML = "";
+        product.specifications.forEach(function (spec) {
+            const item = document.createElement("li");
+            const name = document.createElement("strong");
+            name.textContent = spec.name + ": ";
+            item.append(name, spec.value);
+            productSpecs.appendChild(item);
+        });
+
+        if (product.brands.length === 0) {
+            productBrands.textContent = "";
+        }
+        else {
+            productBrands.textContent = "Подходит для: " + product.brands.join(", ");
+        }
+
+        addButton.dataset.productId = product.id;
+        addButton.disabled = false;
+    }
+
+    async function loadProduct() {
+        if (productId === null) {
+            setStatus(productStatus, "Товар не указан", "is-error");
+            return;
+        }
+        try {
+            setStatus(productStatus, "Загрузка…", "is-pending");
+            const response = await fetch("/api/products/" + productId);
+            if (!response.ok) {
+                throw new Error("Не удалось загрузить товар: " + response.status);
+            }
+            const product = await response.json();
+            renderProduct(product);
+            setStatus(productStatus, "", "");
+        }
+        catch (error) {
+            console.error(error);
+            setStatus(productStatus, "Не удалось загрузить товар", "is-error");
+        }
+    }
+
+    addButton.addEventListener("click", async function () {
+        const currentProductId = addButton.dataset.productId;
+        setStatus(productStatus, "Добавление…", "is-pending");
+        addButton.disabled = true;
+        try {
+            const response = await fetch("/api/cart", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ product_id: Number(currentProductId), quantity: 1 })
+            });
+            if (response.ok) {
+                setStatus(productStatus, "Товар добавлен в корзину", "");
+            }
+            else if (response.status === 401) {
+                window.location.href = "login.html";
+            }
+            else {
+                const errorData = await response.json();
+                setStatus(productStatus, errorData.detail, "is-error");
+            }
+        }
+        catch (error) {
+            console.error(error);
+            setStatus(productStatus, "Не удалось связаться с сервером", "is-error");
+        }
+        finally {
+            addButton.disabled = false;
+        }
+    });
+
+    loadProduct();
+}
    
