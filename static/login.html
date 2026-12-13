@@ -22,19 +22,22 @@
     <main>
         <section class="auth">
             <h1>Вход</h1>
-            <form class="contact-form">
+            <form id="login-form" class="contact-form" novalidate>
 
                 <div class="form-group">
                     <label for="login">Логин:</label>
                     <input type="text" id="login" name="login" autocomplete="username" required>
+                    <span class="form-error" id="login-error"></span>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Пароль:</label>
                     <input type="password" id="password" name="password" autocomplete="current-password" required>
+                    <span class="form-error" id="password-error"></span>
                 </div>
 
-                <button type="button" class="btn">Войти</button>
+                <button type="submit" class="btn">Войти</button>
+                <span class="registration-successful" id="registration-successful" aria-live="polite"></span>
             </form>
             <p><a href="registration.html" class="enter">Нет аккаунта? Зарегистрироваться</a></p>
         </section>
@@ -49,5 +52,6 @@
         </address>
         <p>&copy; 2026 Strada Nera. Премиальные автоаксессуары.</p>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>

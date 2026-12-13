@@ -95,7 +95,7 @@ if (registerForm !== null) {
         passwordConfirmError.textContent = passwordConfirmMessage;
 
         if (formIsTrue) {
-            setStatus(pushMessage, "Отправка...", "is-pending")
+            setStatus(pushMessage, "Отправка...", "is-pending");
             submitButton.disabled = true;
             try {
                 const response = await fetch("/api/register", {
@@ -108,27 +108,84 @@ if (registerForm !== null) {
                     })
                 });
                 if (response.ok) {
-                    setStatus(pushMessage, "Регистрация прошла успешно", "")
+                    setStatus(pushMessage, "Регистрация прошла успешно", "");
                     setTimeout(function () { window.location.href = "login.html"; }, 1000);
                 }
                 else {
                     const errorData = await response.json();
-                    setStatus(pushMessage, errorData.detail, "is-error")
+                    setStatus(pushMessage, errorData.detail, "is-error");
                 }
             }
             catch (error) {
                 console.error(error);
-                setStatus(pushMessage, "Не удалось связаться с сервером", "is-error")
+                setStatus(pushMessage, "Не удалось связаться с сервером", "is-error");
             }
             finally {
                 submitButton.disabled = false;
             }
         }
         else {
-            setStatus(pushMessage, "", "")
+            setStatus(pushMessage, "", "");
         }
     });
 }
+
+const loginForm = document.querySelector("#login-form");
+if (loginForm !== null) {
+    const loginError = document.querySelector("#login-error");
+    const loginInput = document.querySelector("#login");
+
+    const passwordError = document.querySelector("#password-error");
+    const passwordInput = document.querySelector("#password");
+
+    const pushMessage = document.querySelector("#registration-successful");
+    const submitButton = loginForm.querySelector("button[type='submit']");
+
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const loginMessage = validateText(loginInput, "Введите логин");
+        const passwordMessage = validateText(passwordInput, "Введите пароль");
+
+        const formIsTrue = (loginMessage === "" && passwordMessage === "");
+
+        loginError.textContent = loginMessage;
+        passwordError.textContent = passwordMessage;
+
+        if (formIsTrue) {
+            setStatus(pushMessage, "Отправка...", "is-pending");
+            submitButton.disabled = true;
+            try {
+                const response = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        login: loginInput.value,
+                        password: passwordInput.value
+                    })
+                });
+                if (response.ok) {
+                    setStatus(pushMessage, "Вход прошел успешно", "");
+                    setTimeout(function () { window.location.href = "catalog.html"; }, 1000);
+                }
+                else {
+                    const errorData = await response.json();
+                    setStatus(pushMessage, errorData.detail, "is-error");
+                }
+            }
+            catch (error) {
+                console.error(error);
+                setStatus(pushMessage, "Не удалось связаться с сервером", "is-error");
+            }
+            finally {
+                submitButton.disabled = false;
+            }
+        }
+        else {
+            setStatus(pushMessage, "", "");
+        }
+    });
+}
+
 
 const feedbackForm = document.querySelector("#feedback-form");
 
@@ -160,10 +217,10 @@ if (feedbackForm !== null) {
         messageError.textContent = textMessage;
 
         if (formIsTrue) {
-            pushMessage.textContent = "Все поля верные";
+            setStatus(pushMessage, "Все поля верные", "");
         }
         else {
-            pushMessage.textContent = "";
+            setStatus(pushMessage, "", "");
         }
     });
 }
