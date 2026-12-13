@@ -69,7 +69,9 @@ if (registerForm !== null) {
     const passwordConfirmInput = document.querySelector("#password-confirm");
 
     const pushMessage = document.querySelector("#registration-successful");
-    registerForm.addEventListener("submit", function (event) {
+    const submitButton = registerForm.querySelector("button[type='submit']");
+
+    registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         const loginMessage = validateText(loginInput, "Введите логин");
@@ -85,7 +87,40 @@ if (registerForm !== null) {
         passwordConfirmError.textContent = passwordConfirmMessage;
 
         if (formIsTrue) {
-            pushMessage.textContent = "Все поля верные";
+            pushMessage.textContent = "Отправка...";
+            submitButton.disabled = true;
+            try {
+                const response = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        login: loginInput.value,
+                        email: emailInput.value,
+                        password: passwordInput.value
+                    })
+                });
+                if (response.ok) {
+                    pushMessage.textContent = "Регистрация прошла успешно";
+                    setTimeout(function () { window.location.href = "login.html"; }, 1000);
+                }
+                else {
+                    const errorData = await response.json();
+                    if (response.status === 409) {
+                        loginError.textContent = errorData.detail;
+                        pushMessage.textContent = "";
+                    }
+                    else {
+                        pushMessage.textContent = errorData.detail;
+                    }
+                }
+            }
+            catch (error) {
+                console.error(error);
+                pushMessage.textContent = "Не удалось связаться с сервером";
+            }
+            finally {
+                submitButton.disabled = false;
+            }
         }
         else {
             pushMessage.textContent = "";
