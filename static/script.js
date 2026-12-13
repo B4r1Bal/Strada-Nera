@@ -705,7 +705,7 @@ if (cartBody !== null) {
             }
             const items = await response.json();
             if (items.length === 0) {
-                setStatus(cartStatus, "Корзина пуста", "");
+                setStatus(cartStatus, "Корзина пуста ", "");
                 const link = document.createElement("a");
                 link.href = "catalog.html";
                 link.textContent = "Перейти в каталог";
@@ -724,4 +724,45 @@ if (cartBody !== null) {
     }
     loadCart();
 }
-   
+
+const accountInfo = document.querySelector("#account-info");
+if (accountInfo !== null) {
+    const accountLink = document.querySelector(".account-link");
+    const accountLogin = document.querySelector("#account-login");
+    const logoutButton = document.querySelector("#logout-button");
+    async function loadAccount() {
+        try {
+            const response = await fetch("/api/me");
+            if (!response.ok) {
+                return;
+            }
+            const user = await response.json();
+            accountLogin.textContent = user.login;
+            accountInfo.classList.remove("hidden");
+            accountLink.classList.add("hidden");
+        }
+        catch (error) {
+            console.error(error);
+        }
+    }
+
+    logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
+        try {
+            const response = await fetch("/api/logout", { method: "POST" });
+            if (response.ok) {
+                window.location.href = "index.html";
+            }
+            else {
+                console.error("Не удалось выйти: " + response.status);
+            }
+        }
+        catch (error) {
+            console.error(error);
+        }
+        finally {
+            logoutButton.disabled = false;
+        }
+    });
+    loadAccount();
+}

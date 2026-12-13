@@ -80,6 +80,23 @@ nav a:hover {
     align-items: center;
     gap: 2rem;
 }
+
+.account-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+#account-login {
+    max-width: 8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-info .btn {
+    padding: 0.5rem 1rem;
+}
 /* Главная страница */
 /* 3. Промо-баннер (Hero) и стиль кнопок */
 .hero {
