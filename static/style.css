@@ -669,6 +669,15 @@ main > h1 {
     padding: 1rem 0 0;
 }
 
+
+.registration-successful {
+    display: block;
+    font-size: 1rem;
+    min-height: 1.6rem;
+    color: var(--color-successful);
+    margin-top: 1rem;
+}
+
 .form-error {
     display: block;
     font-size: 0.8rem;
@@ -677,12 +686,12 @@ main > h1 {
     margin-top: 0.3rem;
 }
 
-.registration-successful {
-    display: block;
-    font-size: 1rem;
-    min-height: 1.6rem;
-    color: var(--color-successful);
-    margin-top: 1rem;
+.registration-successful.is-pending {
+    color: var(--color-stone);
+}
+
+.registration-successful.is-error {
+    color: var(--color-error);
 }
 
 /* Подвал */

@@ -1,5 +1,13 @@
 const registerForm = document.querySelector("#register-form");
 
+function setStatus(element, text, state) {
+    element.classList.remove("is-pending", "is-error");
+    if (state !== "") {
+        element.classList.add(state);
+    }
+    element.textContent = text;
+}
+
 function validateText(textInput, text) {
     const textValue = textInput.value.trim();
     if (textValue === "") {
@@ -87,7 +95,7 @@ if (registerForm !== null) {
         passwordConfirmError.textContent = passwordConfirmMessage;
 
         if (formIsTrue) {
-            pushMessage.textContent = "Отправка...";
+            setStatus(pushMessage, "Отправка...", "is-pending")
             submitButton.disabled = true;
             try {
                 const response = await fetch("/api/register", {
@@ -100,30 +108,24 @@ if (registerForm !== null) {
                     })
                 });
                 if (response.ok) {
-                    pushMessage.textContent = "Регистрация прошла успешно";
+                    setStatus(pushMessage, "Регистрация прошла успешно", "")
                     setTimeout(function () { window.location.href = "login.html"; }, 1000);
                 }
                 else {
                     const errorData = await response.json();
-                    if (response.status === 409) {
-                        loginError.textContent = errorData.detail;
-                        pushMessage.textContent = "";
-                    }
-                    else {
-                        pushMessage.textContent = errorData.detail;
-                    }
+                    setStatus(pushMessage, errorData.detail, "is-error")
                 }
             }
             catch (error) {
                 console.error(error);
-                pushMessage.textContent = "Не удалось связаться с сервером";
+                setStatus(pushMessage, "Не удалось связаться с сервером", "is-error")
             }
             finally {
                 submitButton.disabled = false;
             }
         }
         else {
-            pushMessage.textContent = "";
+            setStatus(pushMessage, "", "")
         }
     });
 }
