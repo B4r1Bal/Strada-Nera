@@ -28,7 +28,7 @@
 
 ## База данных
 
-СУБД — SQLite, файл `strada_nera.db`. Структура описана в `schema.sql`, данные — в `data.sql`.
+СУБД — SQLite, файл `strada_nera.db`. Структура описана в `schema.sql`, данные — в `data.sql`. База создаётся скриптом `init_db.py`; сам файл `strada_nera.db` в репозиторий не попадает (в нём учётные записи пользователей, `.gitignore` исключает `*.db`).
 
 | Таблица           | Поля                                                                 | Связи                                |
 |-------------------|----------------------------------------------------------------------|--------------------------------------|
@@ -78,19 +78,13 @@ venv\Scripts\activate          # Windows; на Linux/macOS: source venv/bin/acti
 pip install -r requirements.txt
 ```
 
-2. Создайте и наполните базу данных:
+2. Создайте базу данных (таблицы из `schema.sql`, данные из `data.sql`):
 
 ```bash
-sqlite3 strada_nera.db < schema.sql
-sqlite3 strada_nera.db < data.sql
+python init_db.py
 ```
 
-Если CLI-утилиты `sqlite3` нет, то же самое можно сделать через Python:
-
-```bash
-python -c "import sqlite3; sqlite3.connect('strada_nera.db').executescript(open('schema.sql', encoding='utf-8').read())"
-python -c "import sqlite3; sqlite3.connect('strada_nera.db').executescript(open('data.sql', encoding='utf-8').read())"
-```
+Скрипт создаёт файл `strada_nera.db`. Если база уже существует, скрипт её не трогает и сообщает об этом; чтобы пересоздать базу, удалите файл вручную.
 
 3. Запустите сервер:
 
@@ -124,9 +118,8 @@ uvicorn main:app --reload
 
 ## Что ещё не сделано
 
-- Корзина в интерфейсе (`cart.html`) пока не читает данные с сервера — выводит примерные строки.
-- Нет признака входа и кнопки «Выйти» в шапке.
-- Кнопка «Оформить заказ» — заглушка (нет перевода заказа в статус `purchased`).
+- Оформление заказа: нет перевода позиций корзины в статус `purchased`.
+- Признак входа и кнопка «Выйти» пока только на странице корзины; на остальных страницах в шапке лишь иконка входа.
 
 ## Настройки
 
