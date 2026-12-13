@@ -92,6 +92,10 @@ nav a:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-light);
 }
 
 /* Кнопка «Выйти» в шапке — в стиле пунктов меню */
