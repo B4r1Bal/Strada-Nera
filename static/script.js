@@ -231,13 +231,12 @@ if (feedbackForm !== null) {
 
 const mapContainer = document.querySelector("#map");
 if (mapContainer !== null) {
-    const MAP_KEY = "f98316d4-add3-4657-a52a-90635ed9e5ce";
     const MAP_LOCATION = { center: [30.315720, 59.916580], zoom: 16.5, duration: 400 };
-    function loadMapScript() {
+    function loadMapScript(mapKey) {
         return new Promise(function (resolve, reject) {
             const script = document.createElement("script");
             script.referrerPolicy = "strict-origin-when-cross-origin";
-            script.src = "https://api-maps.yandex.ru/v3/?apikey=" + MAP_KEY + "&lang=ru_RU";
+            script.src = "https://api-maps.yandex.ru/v3/?apikey=" + mapKey + "&lang=ru_RU";
             script.addEventListener("load", resolve);
             script.addEventListener("error", function () {
                 reject(new Error("Failed to load map script"));
@@ -252,7 +251,17 @@ if (mapContainer !== null) {
         mapStatus.classList.add("is-loading");
         mapStatus.textContent = "Загрузка карты…";
         try {
-            await loadMapScript();
+            const configResponse = await fetch("/api/config");
+            if (!configResponse.ok) {
+                throw new Error("Не удалось получить конфигурацию: " + configResponse.status);
+            }
+            const config = await configResponse.json();
+            if (!config.map_key) {
+                mapStatus.classList.add("is-error");
+                mapStatus.textContent = "Не удалось загрузить карту. Мы находимся по адресу, указанному выше.";
+                return;
+            }
+            await loadMapScript(config.map_key);
             await ymaps3.ready;
             const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
             const map = new YMap(
@@ -306,7 +315,6 @@ if (mapContainer !== null) {
             mapStatus.classList.remove("is-loading");
         }
     }
-
     showMap();
 }
 

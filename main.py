@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 
 BASE_DIR = Path(__file__).parent
 DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "strada_nera.db")))
+MAP_KEY = os.environ.get("MAP_KEY", "")
+
 hasher = PasswordHasher()
 
 SORT_ORDERS = {"price-asc": "price ASC", "price-desc": "price DESC", "popular": "id"}
@@ -30,6 +32,9 @@ def get_connection():
 def ping():
     return {"status": "ok"}
 
+@app.get("/api/config")
+def get_config():
+    return {"map_key": MAP_KEY}
 
 @app.get("/api/products")
 def get_products(brand_id: int | None = None, model_id: int | None = None, sort: str = "popular"):
