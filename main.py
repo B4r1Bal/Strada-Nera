@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Response, Cookie, Depends
@@ -9,7 +10,8 @@ import secrets
 from datetime import datetime, timezone
 
 
-DB_PATH = Path(__file__).parent / "strada_nera.db"
+BASE_DIR = Path(__file__).parent
+DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "strada_nera.db")))
 hasher = PasswordHasher()
 
 SORT_ORDERS = {"price-asc": "price ASC", "price-desc": "price DESC", "popular": "id"}
