@@ -1,4 +1,5 @@
 BEGIN TRANSACTION;
+INSERT INTO "users" ("login","email","password_hash") VALUES ('test','test@example.com','$argon2id$v=19$m=65536,t=3,p=4$84Q/6V/SRKDupms4WUKbjQ$cnJg0p/COeq4cdwR+BcuuvuPSEkSYmEmgvinsegUMos');
 INSERT INTO "brands" ("id","name") VALUES (1,'Mercedes-Benz');
 INSERT INTO "brands" ("id","name") VALUES (2,'BMW');
 INSERT INTO "brands" ("id","name") VALUES (3,'Maserati');
