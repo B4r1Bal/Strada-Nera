@@ -664,6 +664,7 @@ if (cartBody !== null) {
     const cartSummary = document.querySelector("#cart-summary");
     const cartTotal = document.querySelector("#cart-total");
     const cartStatus = document.querySelector("#cart-status");
+    const checkoutButton = document.querySelector("#checkout-button");
 
     function renderCart(items) {
         cartBody.innerHTML = "";
@@ -754,6 +755,33 @@ if (cartBody !== null) {
             setStatus(cartStatus, "Не удалось загрузить корзину", "is-error");
         } 
     }
+
+    checkoutButton.addEventListener("click", async function () {
+        checkoutButton.disabled = true;
+        setStatus(cartStatus, "Оформление…", "is-pending");
+        try {
+            const response = await fetch("/api/orders", { method: "POST" });
+            if (response.ok) {
+                await loadCart();
+                setStatus(cartStatus, "Заказ оформлен", "");
+            }
+            else if (response.status === 401) {
+                window.location.href = "login.html";
+            }
+            else {
+                const errorData = await response.json();
+                setStatus(cartStatus, errorData.detail, "is-error");
+            }
+        }
+        catch (error) {
+            console.error(error);
+            setStatus(cartStatus, "Не удалось оформить заказ", "is-error");
+        }
+        finally {
+            checkoutButton.disabled = false;
+        }
+    });
+
     loadCart();
 }
 

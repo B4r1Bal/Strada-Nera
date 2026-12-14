@@ -239,6 +239,24 @@ def delete_cart(product_id: int, user=Depends(get_current_user)):
         connection.close()
     return {"status": "ok"}
 
+@app.post("/api/orders")
+def create_order(user=Depends(get_current_user)):
+    connection = get_connection()
+    try:
+        items = connection.execute(
+            "SELECT id FROM user_products WHERE user_id = ? AND status = 'in_cart'",
+            (user["id"],)
+        ).fetchall()
+        if not items:
+            raise HTTPException(status_code=400, detail="Корзина пуста")
+        connection.execute(
+            "UPDATE user_products SET status = 'purchased' WHERE user_id = ? AND status = 'in_cart'",
+            (user["id"],)
+        )
+        connection.commit()
+    finally:
+        connection.close()
+    return {"status": "ok"}
 @app.get("/api/brands")
 def get_brands():
     connection = get_connection()
