@@ -673,13 +673,24 @@ if (cartBody !== null) {
             const quantityCell = document.createElement("td");
             const priceCell = document.createElement("td");
             const sumCell = document.createElement("td");
+            const removeCell = document.createElement("td");
+            const removeButton = document.createElement("button");
+
+            removeButton.type = "button";
+            removeButton.className = "cart-remove";
+            removeButton.textContent = "Удалить";
+            removeButton.setAttribute("aria-label", "Удалить «" + item.name + "» из корзины");
+            removeButton.addEventListener("click", function () {
+                removeFromCart(item.product_id, removeButton);
+            });
+            removeCell.appendChild(removeButton);
 
             nameCell.textContent = item.name;
             quantityCell.textContent = item.quantity + " шт.";
             priceCell.textContent = formatRubPrice(item.price);
             sumCell.textContent = formatRubPrice(item.price * item.quantity);
 
-            row.append(nameCell, quantityCell, priceCell, sumCell);
+            row.append(nameCell, quantityCell, priceCell, sumCell, removeCell);
             cartBody.appendChild(row);
         });
         const total = items.reduce(function (sum, item) {
@@ -688,8 +699,29 @@ if (cartBody !== null) {
         cartTotal.textContent = formatRubPrice(total);
     }
 
+    async function removeFromCart(productId, button) {
+        button.disabled = true;
+        try {
+            const response = await fetch("/api/cart/" + productId, { method: "DELETE" });
+            if (response.ok || response.status === 404 || response.status === 401) {
+                await loadCart();
+            }
+            else {
+                setStatus(cartStatus, "Не удалось удалить товар", "is-error");
+                button.disabled = false;
+            }
+        }
+        catch (error) {
+            console.error(error);
+            setStatus(cartStatus, "Не удалось удалить товар", "is-error");
+            button.disabled = false;
+        }
+    }
+
     async function loadCart() {
         try {
+            cartTable.classList.add("hidden");
+            cartSummary.classList.add("hidden");
             setStatus(cartStatus, "Загрузка…", "is-pending");
             const response = await fetch("/api/cart");
             if (response.status === 401) {

@@ -532,15 +532,31 @@ main > h1 {
 .cart-table th:nth-child(2),
 .cart-table th:nth-child(3),
 .cart-table th:nth-child(4),
+.cart-table th:nth-child(5),
 .cart-table td:nth-child(2),
 .cart-table td:nth-child(3),
-.cart-table td:nth-child(4) {
+.cart-table td:nth-child(4),
+.cart-table td:nth-child(5) {
     text-align: right;
 }
 
 /* Подсветка строки при наведении */
 .cart-table tbody tr:hover {
     background-color: rgba(201, 180, 135, 0.03);
+}
+
+/* Кнопка удаления позиции */
+.cart-remove {
+    background: none;
+    border: none;
+    color: var(--color-stone);
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.3s ease;
+}
+
+.cart-remove:hover {
+    color: var(--color-error);
 }
 
 /* Блок итоговой суммы */

@@ -17,6 +17,8 @@ SORT_ORDERS = {"price-asc": "price ASC", "price-desc": "price DESC", "popular": 
 app = FastAPI()
 
 def get_connection():
+    if not DB_PATH.exists():
+        raise RuntimeError("Файл базы данных не найден. Создайте её командой: python init_db.py")
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
@@ -221,6 +223,21 @@ def get_cart(user=Depends(get_current_user)):
     finally:
         connection.close()
     return [dict(row) for row in rows]
+
+@app.delete("/api/cart/{product_id}")
+def delete_cart(product_id: int, user=Depends(get_current_user)):
+    connection = get_connection()
+    try:
+        cursor = connection.execute(
+            "DELETE FROM user_products WHERE user_id = ? AND product_id = ? AND status = 'in_cart'",
+            (user["id"], product_id)
+        )
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Товар не найден в корзине")
+        connection.commit()
+    finally:
+        connection.close()
+    return {"status": "ok"}
 
 @app.get("/api/brands")
 def get_brands():
